@@ -682,6 +682,15 @@
         // ============================================================
         // Persistence & Seed Data
         // ============================================================
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (err) {
+                console.error('Failed to save to localStorage:', err);
+                showToast('Error saving data locally');
+            }
+        }
+
         function loadState() {
             try {
                 const raw = localStorage.getItem(STORAGE_KEY);
@@ -720,36 +729,54 @@
         }
 
         function ensureDefaultTemplates() {
-            if (Array.isArray(state.templates) && state.templates.length > 0) return;
-            const bench = ensureExerciseByName('Bench Press', 'Push', 'reps', 5, 5);
-            const ohp = ensureExerciseByName('Overhead Press', 'Push', 'reps', 2.5, 5);
-            const incDb = ensureExerciseByName('Incline Dumbbell Press', 'Push', 'reps', 5, 5);
-            const triPush = ensureExerciseByName('Tricep Pushdown', 'Push', 'reps', 5, 5);
+            if (!Array.isArray(state.templates)) {
+                state.templates = [];
+            }
 
-            const row = ensureExerciseByName('Barbell Row', 'Pull', 'reps', 5, 5);
-            const pulldown = ensureExerciseByName('Pull-Up / Lat Pulldown', 'Pull', 'reps', 5, 5);
-            const facePull = ensureExerciseByName('Face Pull', 'Pull', 'reps', 2.5, 5);
-            const curl = ensureExerciseByName('Bicep Curl', 'Pull', 'reps', 2.5, 5);
+            let changed = false;
 
-            const squat = ensureExerciseByName('Back Squat', 'Legs', 'reps', 5, 5);
-            const rdl = ensureExerciseByName('Romanian Deadlift', 'Legs', 'reps', 5, 5);
-            const lunge = ensureExerciseByName('Walking Lunge', 'Legs', 'reps', 5, 5);
-            const plank = ensureExerciseByName('Plank', 'Core', 'time', 5, 10);
+            if (state.templates.length === 0) {
+                const bench = ensureExerciseByName('Bench Press', 'Push', 'reps', 5, 5);
+                const ohp = ensureExerciseByName('Overhead Press', 'Push', 'reps', 2.5, 5);
+                const incDb = ensureExerciseByName('Incline Dumbbell Press', 'Push', 'reps', 5, 5);
+                const triPush = ensureExerciseByName('Tricep Pushdown', 'Push', 'reps', 5, 5);
 
-            state.templates = [
-                { id: 'tpl_push', name: 'Push', exerciseIds: [bench.id, ohp.id, incDb.id, triPush.id] },
-                { id: 'tpl_pull', name: 'Pull', exerciseIds: [row.id, pulldown.id, facePull.id, curl.id] },
-                { id: 'tpl_legs', name: 'Legs', exerciseIds: [squat.id, rdl.id, lunge.id, plank.id] }
-            ];
-            saveState();
-        }
+                const row = ensureExerciseByName('Barbell Row', 'Pull', 'reps', 5, 5);
+                const pulldown = ensureExerciseByName('Pull-Up / Lat Pulldown', 'Pull', 'reps', 5, 5);
+                const facePull = ensureExerciseByName('Face Pull', 'Pull', 'reps', 2.5, 5);
+                const curl = ensureExerciseByName('Bicep Curl', 'Pull', 'reps', 2.5, 5);
 
-        function saveState() {
-            try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-            } catch (err) {
-                console.error('Failed to save localStorage:', err);
-                showToast('Storage full or unavailable');
+                const squat = ensureExerciseByName('Back Squat', 'Legs', 'reps', 5, 5);
+                const rdl = ensureExerciseByName('Romanian Deadlift', 'Legs', 'reps', 5, 5);
+                const lunge = ensureExerciseByName('Walking Lunge', 'Legs', 'reps', 5, 5);
+                const plank = ensureExerciseByName('Plank', 'Core', 'time', 5, 10);
+
+                state.templates = [
+                    { id: 'tpl_push', name: 'Push', exerciseIds: [bench.id, ohp.id, incDb.id, triPush.id] },
+                    { id: 'tpl_pull', name: 'Pull', exerciseIds: [row.id, pulldown.id, facePull.id, curl.id] },
+                    { id: 'tpl_legs', name: 'Legs', exerciseIds: [squat.id, rdl.id, lunge.id, plank.id] }
+                ];
+                changed = true;
+            }
+
+            // Ensure a default "Core" template exists for both new and existing users
+            const hasCoreTemplate = state.templates.some(t => t.name.toLowerCase() === 'core');
+            if (!hasCoreTemplate) {
+                const plank = ensureExerciseByName('Plank', 'Core', 'time', 5, 10);
+                const legRaise = ensureExerciseByName('Hanging Leg Raise', 'Core', 'reps', 5, 5);
+                const crunch = ensureExerciseByName('Cable Crunch', 'Core', 'reps', 5, 5);
+                const deadBug = ensureExerciseByName('Dead Bug', 'Core', 'time', 5, 10);
+
+                state.templates.push({
+                    id: 'tpl_core',
+                    name: 'Core',
+                    exerciseIds: [plank.id, legRaise.id, crunch.id, deadBug.id]
+                });
+                changed = true;
+            }
+
+            if (changed) {
+                saveState();
             }
         }
 

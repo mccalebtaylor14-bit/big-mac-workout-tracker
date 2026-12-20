@@ -198,6 +198,33 @@
                     <!-- Rendered dynamically -->
                 </div>
 
+                <!-- Template Loader Bar -->
+                <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-3 space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-zinc-400">Load Template</span>
+                        <div class="flex items-center gap-1.5">
+                            <button onclick="openSaveTemplateModal()" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-emerald-400 border border-zinc-700/70 transition btn-press">
+                                Save Day
+                            </button>
+                            <button onclick="openManageTemplatesModal()" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-300 border border-zinc-700/70 transition btn-press">
+                                Manage
+                            </button>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <select id="template-loader-select" onchange="onTemplateSelectChange(this.value)"
+                            class="flex-1 bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2.5 text-sm font-semibold text-white focus:outline-none focus:border-emerald-500">
+                            <option value="">Choose a workout template...</option>
+                        </select>
+                        <button onclick="loadSelectedTemplate()" class="px-3.5 py-2.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 text-sky-400 border border-sky-500/30 font-bold text-sm transition btn-press shrink-0">
+                            Load
+                        </button>
+                    </div>
+                    <div id="template-quick-pills" class="flex flex-wrap gap-1.5">
+                        <!-- Rendered dynamically -->
+                    </div>
+                </div>
+
                 <!-- Add Exercise CTA -->
                 <button onclick="openAddExercisePicker()" class="w-full py-4 rounded-2xl bg-emerald-500 hover:bg-emerald-400 active:bg-emerald-600 text-zinc-950 font-bold text-base flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/15 transition btn-press">
                     <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round">
@@ -482,6 +509,69 @@
             </div>
         </div>
 
+        <!-- MODAL: Append or Replace when loading a template onto a non-empty day -->
+        <div id="modal-template-apply" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+            <div class="absolute inset-0 bg-black/75 backdrop-blur-xs" onclick="closeModal('modal-template-apply')"></div>
+            <div class="relative w-full max-w-xs bg-zinc-900 border border-zinc-800 rounded-2xl p-5 shadow-2xl space-y-4">
+                <div>
+                    <h4 class="text-base font-bold text-white">Load Template</h4>
+                    <p id="template-apply-message" class="text-xs text-zinc-400 mt-1">This day already has exercises. Would you like to append the template or replace today's list?</p>
+                </div>
+                <div class="flex flex-col gap-2">
+                    <button onclick="confirmApplyTemplate('replace')" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold text-sm transition btn-press">
+                        Replace Today's Exercises
+                    </button>
+                    <button onclick="confirmApplyTemplate('append')" class="w-full py-2.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 text-sky-400 border border-sky-500/30 font-bold text-sm transition btn-press">
+                        Append to Today's List
+                    </button>
+                    <button onclick="closeModal('modal-template-apply')" class="w-full py-2.5 rounded-xl bg-zinc-800 text-zinc-300 font-semibold text-sm transition btn-press">
+                        Cancel
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- MODAL: Save Current Day as Template -->
+        <div id="modal-save-template" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+            <div class="absolute inset-0 bg-black/75 backdrop-blur-xs" onclick="closeModal('modal-save-template')"></div>
+            <div class="relative w-full max-w-xs bg-zinc-900 border border-zinc-800 rounded-2xl p-5 shadow-2xl space-y-4">
+                <div class="flex items-center justify-between">
+                    <h4 class="text-base font-bold text-white">Save as Template</h4>
+                    <button onclick="closeModal('modal-save-template')" class="p-1 text-zinc-400 hover:text-white rounded-lg">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                    </button>
+                </div>
+                <form onsubmit="submitSaveTemplate(event)" class="space-y-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-1">Template Name</label>
+                        <input id="save-template-name" type="text" required placeholder="e.g., Push, Pull, Legs..."
+                            class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-emerald-500">
+                    </div>
+                    <p id="save-template-hint" class="text-[11px] text-zinc-400 leading-relaxed">If a template with this exact name already exists, it will be updated with today's exercises.</p>
+                    <button type="submit" class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold text-sm transition btn-press">
+                        Save Template
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- MODAL: Manage Templates -->
+        <div id="modal-manage-templates" class="fixed inset-0 z-50 hidden">
+            <div class="absolute inset-0 bg-black/75 backdrop-blur-xs animate-fade-in" onclick="closeModal('modal-manage-templates')"></div>
+            <div class="absolute bottom-0 left-0 right-0 max-w-lg mx-auto bg-zinc-900 border-t border-zinc-800 rounded-t-3xl max-h-[85vh] flex flex-col animate-slide-up pb-safe">
+                <div class="w-10 h-1 bg-zinc-700 rounded-full mx-auto mt-3 mb-2"></div>
+                <div class="flex items-center justify-between px-4 pb-3 border-b border-zinc-800">
+                    <h3 class="text-lg font-bold text-white">Manage Templates</h3>
+                    <button onclick="closeModal('modal-manage-templates')" class="p-1.5 text-zinc-400 hover:text-white rounded-lg">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                    </button>
+                </div>
+                <div id="manage-templates-list" class="flex-1 overflow-y-auto p-4 space-y-3">
+                    <!-- Rendered dynamically -->
+                </div>
+            </div>
+        </div>
+
     </div>
 
     <script>
@@ -494,12 +584,14 @@
 
         // Application State
         let state = {
-            exercises: [], // { id, name, category, weightStep }
-            workouts: {}   // keyed by YYYY-MM-DD: { date, label, status: 'planned'|'completed', entries: [{ id, exerciseId, sets: [{ id, weight, reps, done }] }] }
+            exercises: [], // { id, name, category, trackingType, weightStep, timeStep }
+            workouts: {},  // keyed by YYYY-MM-DD: { date, label, status: 'planned'|'completed', entries: [{ id, exerciseId, sets: [{ id, weight, reps, duration, done }] }] }
+            templates: []  // { id, name, exerciseIds: [] }
         };
 
-        let selectedDate = getLocalISODate(new Date());
+        let pendingTemplateId = null;
         let activeTab = 'workout';
+        let selectedDate = null;
         let activeCategoryFilter = 'All';
         let autoAddAfterCreate = false;
         let confirmCallback = null;
@@ -597,6 +689,10 @@
                     const parsed = JSON.parse(raw);
                     if (parsed && Array.isArray(parsed.exercises) && typeof parsed.workouts === 'object') {
                         state = parsed;
+                        if (!Array.isArray(state.templates)) {
+                            state.templates = [];
+                        }
+                        ensureDefaultTemplates();
                         return;
                     }
                 }
@@ -604,6 +700,47 @@
                 console.error('Failed to load localStorage:', err);
             }
             seedInitialData();
+            ensureDefaultTemplates();
+            saveState();
+        }
+
+        function ensureExerciseByName(name, category, trackingType = 'reps', weightStep = 5, timeStep = 5) {
+            const existing = state.exercises.find(e => e.name.toLowerCase() === name.toLowerCase());
+            if (existing) return existing;
+            const created = {
+                id: generateId('ex'),
+                name,
+                category,
+                trackingType,
+                weightStep,
+                timeStep
+            };
+            state.exercises.push(created);
+            return created;
+        }
+
+        function ensureDefaultTemplates() {
+            if (Array.isArray(state.templates) && state.templates.length > 0) return;
+            const bench = ensureExerciseByName('Bench Press', 'Push', 'reps', 5, 5);
+            const ohp = ensureExerciseByName('Overhead Press', 'Push', 'reps', 2.5, 5);
+            const incDb = ensureExerciseByName('Incline Dumbbell Press', 'Push', 'reps', 5, 5);
+            const triPush = ensureExerciseByName('Tricep Pushdown', 'Push', 'reps', 5, 5);
+
+            const row = ensureExerciseByName('Barbell Row', 'Pull', 'reps', 5, 5);
+            const pulldown = ensureExerciseByName('Pull-Up / Lat Pulldown', 'Pull', 'reps', 5, 5);
+            const facePull = ensureExerciseByName('Face Pull', 'Pull', 'reps', 2.5, 5);
+            const curl = ensureExerciseByName('Bicep Curl', 'Pull', 'reps', 2.5, 5);
+
+            const squat = ensureExerciseByName('Back Squat', 'Legs', 'reps', 5, 5);
+            const rdl = ensureExerciseByName('Romanian Deadlift', 'Legs', 'reps', 5, 5);
+            const lunge = ensureExerciseByName('Walking Lunge', 'Legs', 'reps', 5, 5);
+            const plank = ensureExerciseByName('Plank', 'Core', 'time', 5, 10);
+
+            state.templates = [
+                { id: 'tpl_push', name: 'Push', exerciseIds: [bench.id, ohp.id, incDb.id, triPush.id] },
+                { id: 'tpl_pull', name: 'Pull', exerciseIds: [row.id, pulldown.id, facePull.id, curl.id] },
+                { id: 'tpl_legs', name: 'Legs', exerciseIds: [squat.id, rdl.id, lunge.id, plank.id] }
+            ];
             saveState();
         }
 
@@ -848,6 +985,7 @@
         // ============================================================
         function renderWorkoutTab() {
             renderWeekStrip();
+            renderTemplateLoader();
 
             const workout = state.workouts[selectedDate] || { date: selectedDate, label: '', status: 'planned', entries: [] };
             const today = getLocalISODate(new Date());
@@ -1188,506 +1326,233 @@
         }
 
         // ============================================================
-        // Live Set Timer Controls (Timed Movements)
+        // Workout Templates: Load, Save, Manage
         // ============================================================
-        function toggleSetTimer(entryId, setId) {
-            const w = state.workouts[selectedDate];
-            if (!w) return;
-            const entry = w.entries.find(e => e.id === entryId);
-            if (!entry) return;
-            const set = entry.sets.find(s => s.id === setId);
-            if (!set) return;
+        function renderTemplateLoader() {
+            const select = document.getElementById('template-loader-select');
+            const pills = document.getElementById('template-quick-pills');
+            if (!select || !pills) return;
 
-            if (!activeSetTimers[setId]) {
-                activeSetTimers[setId] = {
-                    remaining: Number(set.duration) || 60,
-                    running: false,
-                    interval: null
-                };
-            }
+            const templates = state.templates || [];
+            select.innerHTML = `<option value="">Choose a workout template...</option>` +
+                templates.map(t => `<option value="${t.id}">${escapeHTML(t.name)} (${t.exerciseIds.length} lifts)</option>`).join('');
 
-            const t = activeSetTimers[setId];
-            if (t.running) {
-                clearInterval(t.interval);
-                t.running = false;
-                renderWorkoutTab();
-            } else {
-                if (t.remaining <= 0) {
-                    t.remaining = Number(set.duration) || 60;
-                }
-                t.running = true;
-                renderWorkoutTab();
-                t.interval = setInterval(() => {
-                    t.remaining -= 1;
-                    const disp = document.getElementById(`set-timer-disp-${setId}`);
-                    if (disp) disp.textContent = formatSeconds(t.remaining);
-                    if (t.remaining <= 0) {
-                        clearInterval(t.interval);
-                        t.running = false;
-                        t.remaining = 0;
-                        playTimerBeep();
-                        showToast('Hold complete!');
-                        renderWorkoutTab();
-                    }
-                }, 1000);
-            }
+            pills.innerHTML = templates.map(t => `
+                <button onclick="requestApplyTemplate('${t.id}')" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-zinc-800 hover:bg-emerald-500/20 text-zinc-200 hover:text-emerald-300 border border-zinc-700/70 hover:border-emerald-500/40 transition btn-press">
+                    ${escapeHTML(t.name)}
+                </button>
+            `).join('');
         }
 
-        function resetSetTimer(entryId, setId) {
-            const w = state.workouts[selectedDate];
-            if (!w) return;
-            const entry = w.entries.find(e => e.id === entryId);
-            if (!entry) return;
-            const set = entry.sets.find(s => s.id === setId);
-            if (!set) return;
-
-            if (activeSetTimers[setId]) {
-                clearInterval(activeSetTimers[setId].interval);
-                activeSetTimers[setId].running = false;
-                activeSetTimers[setId].remaining = Number(set.duration) || 60;
-            }
-            renderWorkoutTab();
+        function onTemplateSelectChange(templateId) {
+            if (!templateId) return;
+            requestApplyTemplate(templateId);
+            document.getElementById('template-loader-select').value = '';
         }
 
-        // ============================================================
-        // Quick Rest / Workout Timer Modal Controls
-        // ============================================================
-        function openRestTimerModal() {
-            updateRestTimerUI();
-            document.getElementById('modal-rest-timer').classList.remove('hidden');
-        }
-
-        function updateRestTimerUI() {
-            const disp = document.getElementById('rest-timer-display');
-            const status = document.getElementById('rest-timer-status');
-            const btn = document.getElementById('rest-timer-toggle-btn');
-            const hdrLabel = document.getElementById('header-timer-label');
-            const hdrBtn = document.getElementById('header-timer-btn');
-
-            const formatted = formatSeconds(restTimer.remaining);
-            if (disp) disp.textContent = formatted;
-            if (status) status.textContent = restTimer.running ? 'Counting down...' : (restTimer.remaining === 0 ? 'Done!' : 'Ready');
-            if (btn) btn.textContent = restTimer.running ? 'Pause' : 'Start';
-
-            if (restTimer.running) {
-                hdrLabel.textContent = formatted;
-                hdrBtn.classList.add('border-amber-400/60', 'text-amber-300');
-            } else {
-                hdrLabel.textContent = 'Timer';
-                hdrBtn.classList.remove('border-amber-400/60', 'text-amber-300');
-            }
-        }
-
-        function setRestPreset(seconds) {
-            if (restTimer.interval) {
-                clearInterval(restTimer.interval);
-                restTimer.running = false;
-            }
-            restTimer.duration = seconds;
-            restTimer.remaining = seconds;
-            updateRestTimerUI();
-        }
-
-        function adjustRestSeconds(delta) {
-            const next = Math.max(5, restTimer.remaining + delta);
-            restTimer.remaining = next;
-            if (!restTimer.running) {
-                restTimer.duration = next;
-            }
-            updateRestTimerUI();
-        }
-
-        function toggleRestTimer() {
-            if (restTimer.running) {
-                clearInterval(restTimer.interval);
-                restTimer.running = false;
-                updateRestTimerUI();
-            } else {
-                if (restTimer.remaining <= 0) {
-                    restTimer.remaining = restTimer.duration;
-                }
-                restTimer.running = true;
-                updateRestTimerUI();
-                restTimer.interval = setInterval(() => {
-                    restTimer.remaining -= 1;
-                    if (restTimer.remaining <= 0) {
-                        clearInterval(restTimer.interval);
-                        restTimer.running = false;
-                        restTimer.remaining = 0;
-                        playTimerBeep();
-                        showToast('Rest timer finished!');
-                    }
-                    updateRestTimerUI();
-                }, 1000);
-            }
-        }
-
-        function resetRestTimer() {
-            if (restTimer.interval) {
-                clearInterval(restTimer.interval);
-                restTimer.running = false;
-            }
-            restTimer.remaining = restTimer.duration;
-            updateRestTimerUI();
-        }
-
-        function deleteSet(entryId, setId) {
-            const w = state.workouts[selectedDate];
-            if (!w) return;
-            const entry = w.entries.find(e => e.id === entryId);
-            if (!entry) return;
-            entry.sets = entry.sets.filter(s => s.id !== setId);
-            saveState();
-            renderWorkoutTab();
-        }
-
-        function adjustSet(entryId, setId, field, delta) {
-            const w = state.workouts[selectedDate];
-            if (!w) return;
-            const entry = w.entries.find(e => e.id === entryId);
-            if (!entry) return;
-            const set = entry.sets.find(s => s.id === setId);
-            if (!set) return;
-
-            const next = Math.max(0, Math.round((Number(set[field]) + delta) * 100) / 100);
-            set[field] = next;
-            saveState();
-            renderWorkoutTab();
-        }
-
-        function setExactValue(entryId, setId, field, rawVal) {
-            const w = state.workouts[selectedDate];
-            if (!w) return;
-            const entry = w.entries.find(e => e.id === entryId);
-            if (!entry) return;
-            const set = entry.sets.find(s => s.id === setId);
-            if (!set) return;
-
-            const parsed = parseFloat(rawVal);
-            set[field] = isNaN(parsed) ? 0 : Math.max(0, parsed);
-            saveState();
-            renderWorkoutTab();
-        }
-
-        function toggleSetDone(entryId, setId) {
-            const w = state.workouts[selectedDate];
-            if (!w) return;
-            const entry = w.entries.find(e => e.id === entryId);
-            if (!entry) return;
-            const set = entry.sets.find(s => s.id === setId);
-            if (!set) return;
-
-            set.done = !set.done;
-            saveState();
-            renderWorkoutTab();
-        }
-
-        // ============================================================
-        // Exercise Picker Modal
-        // ============================================================
-        function openAddExercisePicker() {
-            document.getElementById('picker-search').value = '';
-            renderPickerList();
-            document.getElementById('modal-picker').classList.remove('hidden');
-        }
-
-        function renderPickerList() {
-            const q = document.getElementById('picker-search').value.trim().toLowerCase();
-            const filtered = state.exercises.filter(e =>
-                e.name.toLowerCase().includes(q) || e.category.toLowerCase().includes(q)
-            );
-
-            const el = document.getElementById('picker-list');
-            if (filtered.length === 0) {
-                const escapedQ = escapeHTML(document.getElementById('picker-search').value.trim());
-                el.innerHTML = `
-                    <div class="text-center py-6">
-                        <p class="text-sm text-zinc-400 mb-3">No matching exercise found.</p>
-                        <button onclick="quickCreateFromSearch()" class="px-4 py-2.5 rounded-xl bg-emerald-500 text-zinc-950 font-bold text-sm btn-press">
-                            Create "${escapedQ || 'New Exercise'}"
-                        </button>
-                    </div>
-                `;
+        function loadSelectedTemplate() {
+            const val = document.getElementById('template-loader-select').value;
+            if (!val) {
+                showToast('Select a template first');
                 return;
             }
+            requestApplyTemplate(val);
+            document.getElementById('template-loader-select').value = '';
+        }
 
-            el.innerHTML = filtered.map(ex => {
+        function requestApplyTemplate(templateId) {
+            const tpl = (state.templates || []).find(t => t.id === templateId);
+            if (!tpl) return;
+
+            const w = getOrCreateWorkout(selectedDate);
+            if (w.entries && w.entries.length > 0) {
+                pendingTemplateId = templateId;
+                document.getElementById('template-apply-message').textContent =
+                    `This day already has ${w.entries.length} exercise(s). Append "${tpl.name}" or replace today's list?`;
+                document.getElementById('modal-template-apply').classList.remove('hidden');
+            } else {
+                applyTemplateToWorkout(templateId, 'replace');
+            }
+        }
+
+        function confirmApplyTemplate(mode) {
+            closeModal('modal-template-apply');
+            if (pendingTemplateId) {
+                applyTemplateToWorkout(pendingTemplateId, mode);
+                pendingTemplateId = null;
+            }
+        }
+
+        function applyTemplateToWorkout(templateId, mode = 'replace') {
+            const tpl = (state.templates || []).find(t => t.id === templateId);
+            if (!tpl) return;
+
+            const w = getOrCreateWorkout(selectedDate);
+            if (mode === 'replace') {
+                w.entries = [];
+                w.label = tpl.name;
+            } else if (!w.label) {
+                w.label = tpl.name;
+            }
+
+            let addedCount = 0;
+            tpl.exerciseIds.forEach(exId => {
+                const ex = getExerciseById(exId);
+                if (!ex) return;
                 const isTime = ex.trackingType === 'time';
-                const last = getLastCompletedEntry(ex.id, selectedDate);
-                const sub = last
-                    ? `Last: ${formatLastSummary(last, ex)}`
-                    : (isTime ? `Timed · ±${ex.timeStep || 5}s` : `Step: ±${ex.weightStep || 5} lb`);
-                return `
-                    <button onclick="addExerciseToWorkout('${ex.id}')" class="w-full text-left bg-zinc-950 hover:bg-zinc-850 border border-zinc-800 rounded-xl p-3.5 flex items-center justify-between gap-3 transition btn-press">
-                        <div class="min-w-0">
-                            <div class="flex items-center gap-2">
-                                <div class="font-bold text-sm text-white truncate">${escapeHTML(ex.name)}</div>
-                                ${isTime ? `<span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-400 border border-amber-500/30">TIME</span>` : ''}
-                            </div>
-                            <div class="text-xs ${last ? 'text-sky-400' : 'text-zinc-500'} truncate mt-0.5">${sub}</div>
-                        </div>
-                        <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-zinc-800 text-zinc-300 border border-zinc-700/70 shrink-0">${escapeHTML(ex.category)}</span>
-                    </button>
-                `;
-            }).join('');
-        }
-
-        function quickCreateFromSearch() {
-            const name = document.getElementById('picker-search').value.trim();
-            openExerciseFormModal(null, true);
-            document.getElementById('ex-form-name').value = name;
-        }
-
-        // ============================================================
-        // Exercises Library Tab & Form Modal
-        // ============================================================
-        function renderExercisesTab() {
-            // Category chips
-            document.getElementById('exercise-category-filters').innerHTML = CATEGORIES.map(cat => {
-                const active = cat === activeCategoryFilter;
-                return `<button onclick="setCategoryFilter('${cat}')" class="px-3 py-1.5 rounded-full text-xs font-semibold border shrink-0 transition btn-press ${active ? 'bg-emerald-500 text-zinc-950 border-emerald-400' : 'bg-zinc-900 text-zinc-400 border-zinc-800 hover:text-zinc-200'}">${cat}</button>`;
-            }).join('');
-
-            const q = document.getElementById('exercise-search').value.trim().toLowerCase();
-            const list = state.exercises.filter(ex => {
-                const matchCat = activeCategoryFilter === 'All' || ex.category === activeCategoryFilter;
-                const matchQ = !q || ex.name.toLowerCase().includes(q) || ex.category.toLowerCase().includes(q);
-                return matchCat && matchQ;
+                const last = getLastCompletedEntry(exId, selectedDate);
+                let sets = [];
+                if (last && last.sets && last.sets.length > 0) {
+                    sets = last.sets.map(s => isTime
+                        ? { id: generateId('set'), weight: Number(s.weight) || 0, duration: Number(s.duration) || 60, done: false }
+                        : { id: generateId('set'), weight: Number(s.weight) || 0, reps: Number(s.reps) || 8, done: false }
+                    );
+                } else {
+                    sets = isTime
+                        ? [
+                            { id: generateId('set'), weight: 0, duration: 60, done: false },
+                            { id: generateId('set'), weight: 0, duration: 60, done: false },
+                            { id: generateId('set'), weight: 0, duration: 60, done: false }
+                        ]
+                        : [
+                            { id: generateId('set'), weight: 45, reps: 10, done: false },
+                            { id: generateId('set'), weight: 45, reps: 10, done: false },
+                            { id: generateId('set'), weight: 45, reps: 10, done: false }
+                        ];
+                }
+                w.entries.push({ id: generateId('ent'), exerciseId: exId, sets });
+                addedCount++;
             });
 
-            const container = document.getElementById('exercises-library-list');
-            if (list.length === 0) {
-                container.innerHTML = `<div class="text-center py-8 text-sm text-zinc-500">No exercises found. Tap <strong>New</strong> to add one.</div>`;
+            saveState();
+            renderWorkoutTab();
+            showToast(`Loaded ${tpl.name} (${addedCount} lifts)`);
+        }
+
+        function openSaveTemplateModal() {
+            const w = state.workouts[selectedDate];
+            if (!w || !w.entries || w.entries.length === 0) {
+                showToast('Add exercises before saving a template');
                 return;
             }
-
-            container.innerHTML = list.map(ex => {
-                const isTime = ex.trackingType === 'time';
-                const last = getLastCompletedEntry(ex.id, '9999-12-31');
-                return `
-                    <button onclick="openExerciseFormModal('${ex.id}')" class="w-full text-left bg-zinc-900 hover:bg-zinc-850 border border-zinc-800 rounded-2xl p-4 flex items-center justify-between gap-3 transition btn-press">
-                        <div class="min-w-0">
-                            <div class="flex items-center gap-2">
-                                <span class="font-bold text-base text-white truncate">${escapeHTML(ex.name)}</span>
-                                ${isTime ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-400 border border-amber-500/30">TIME</span>` : ''}
-                            </div>
-                            <div class="flex items-center gap-2 mt-1">
-                                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-zinc-800 text-zinc-300">${escapeHTML(ex.category)}</span>
-                                <span class="text-xs text-zinc-500">${isTime ? `±${ex.timeStep || 5}s step` : `±${ex.weightStep || 5} lb step`}</span>
-                            </div>
-                            ${last ? `<div class="text-xs text-sky-400 mt-1.5 truncate">Last: ${formatLastSummary(last, ex)}</div>` : ''}
-                        </div>
-                        <svg class="w-4 h-4 text-zinc-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg>
-                    </button>
-                `;
-            }).join('');
+            document.getElementById('save-template-name').value = w.label || '';
+            document.getElementById('modal-save-template').classList.remove('hidden');
+            setTimeout(() => document.getElementById('save-template-name').focus(), 100);
         }
 
-        function setCategoryFilter(cat) {
-            activeCategoryFilter = cat;
-            renderExercisesTab();
-        }
-
-        function openExerciseFormModal(exerciseId = null, autoAdd = false) {
-            autoAddAfterCreate = autoAdd;
-            const isEdit = Boolean(exerciseId);
-            document.getElementById('exercise-form-title').textContent = isEdit ? 'Edit Exercise' : 'New Exercise';
-            document.getElementById('ex-form-id').value = exerciseId || '';
-            document.getElementById('ex-form-delete-btn').classList.toggle('hidden', !isEdit);
-
-            if (isEdit) {
-                const ex = getExerciseById(exerciseId);
-                document.getElementById('ex-form-name').value = ex.name;
-                document.getElementById('ex-form-category').value = ex.category;
-                selectTrackingType(ex.trackingType || 'reps');
-                selectWeightStep(ex.weightStep || 5);
-                selectTimeStep(ex.timeStep || 5);
-            } else {
-                document.getElementById('ex-form-name').value = '';
-                document.getElementById('ex-form-category').value = 'Custom';
-                selectTrackingType('reps');
-                selectWeightStep(5);
-                selectTimeStep(5);
-            }
-
-            document.getElementById('modal-exercise-form').classList.remove('hidden');
-            setTimeout(() => document.getElementById('ex-form-name').focus(), 100);
-        }
-
-        function selectTrackingType(type) {
-            document.getElementById('ex-form-type').value = type;
-            document.querySelectorAll('.type-btn').forEach(btn => {
-                const t = btn.getAttribute('data-type');
-                if (t === type) {
-                    btn.className = type === 'time'
-                        ? 'type-btn py-2.5 rounded-xl border text-xs font-bold transition btn-press bg-amber-400 text-zinc-950 border-amber-300'
-                        : 'type-btn py-2.5 rounded-xl border text-xs font-bold transition btn-press bg-emerald-500 text-zinc-950 border-emerald-400';
-                } else {
-                    btn.className = 'type-btn py-2.5 rounded-xl border text-xs font-bold transition btn-press bg-zinc-950 text-zinc-300 border-zinc-800';
-                }
-            });
-            document.getElementById('ex-form-weight-step-group').classList.toggle('hidden', type === 'time');
-            document.getElementById('ex-form-time-step-group').classList.toggle('hidden', type !== 'time');
-        }
-
-        function selectWeightStep(val) {
-            document.getElementById('ex-form-step').value = val;
-            document.querySelectorAll('.step-btn').forEach(btn => {
-                const s = parseFloat(btn.getAttribute('data-step'));
-                if (s === parseFloat(val)) {
-                    btn.className = 'step-btn py-2.5 rounded-xl border text-sm font-bold transition btn-press bg-emerald-500 text-zinc-950 border-emerald-400';
-                } else {
-                    btn.className = 'step-btn py-2.5 rounded-xl border text-sm font-bold transition btn-press bg-zinc-950 text-zinc-300 border-zinc-800';
-                }
-            });
-        }
-
-        function selectTimeStep(val) {
-            document.getElementById('ex-form-tstep').value = val;
-            document.querySelectorAll('.tstep-btn').forEach(btn => {
-                const s = parseFloat(btn.getAttribute('data-tstep'));
-                if (s === parseFloat(val)) {
-                    btn.className = 'tstep-btn py-2.5 rounded-xl border text-sm font-bold transition btn-press bg-amber-400 text-zinc-950 border-amber-300';
-                } else {
-                    btn.className = 'tstep-btn py-2.5 rounded-xl border text-sm font-bold transition btn-press bg-zinc-950 text-zinc-300 border-zinc-800';
-                }
-            });
-        }
-
-        function saveExerciseForm(e) {
+        function submitSaveTemplate(e) {
             e.preventDefault();
-            const id = document.getElementById('ex-form-id').value;
-            const name = document.getElementById('ex-form-name').value.trim();
-            const category = document.getElementById('ex-form-category').value;
-            const trackingType = document.getElementById('ex-form-type').value || 'reps';
-            const weightStep = parseFloat(document.getElementById('ex-form-step').value) || 5;
-            const timeStep = parseFloat(document.getElementById('ex-form-tstep').value) || 5;
-
+            const name = document.getElementById('save-template-name').value.trim();
             if (!name) return;
+            const w = state.workouts[selectedDate];
+            if (!w || !w.entries || w.entries.length === 0) return;
 
-            if (id) {
-                const ex = getExerciseById(id);
-                if (ex) {
-                    ex.name = name;
-                    ex.category = category;
-                    ex.trackingType = trackingType;
-                    ex.weightStep = weightStep;
-                    ex.timeStep = timeStep;
-                }
-                saveState();
-                closeModal('modal-exercise-form');
-                renderExercisesTab();
-                renderWorkoutTab();
-                showToast('Exercise updated');
+            const exerciseIds = w.entries.map(ent => ent.exerciseId);
+            if (!Array.isArray(state.templates)) state.templates = [];
+
+            const existing = state.templates.find(t => t.name.toLowerCase() === name.toLowerCase());
+            if (existing) {
+                existing.name = name;
+                existing.exerciseIds = exerciseIds;
+                showToast(`Updated "${name}" template`);
             } else {
-                const newEx = { id: generateId('ex'), name, category, trackingType, weightStep, timeStep };
-                state.exercises.push(newEx);
-                saveState();
-                closeModal('modal-exercise-form');
-                showToast(`Created "${name}"`);
-                if (autoAddAfterCreate) {
-                    addExerciseToWorkout(newEx.id);
-                    autoAddAfterCreate = false;
-                } else {
-                    renderExercisesTab();
-                }
+                state.templates.push({ id: generateId('tpl'), name, exerciseIds });
+                showToast(`Saved "${name}" template`);
             }
+
+            saveState();
+            closeModal('modal-save-template');
+            renderTemplateLoader();
         }
 
-        function deleteCurrentExercise() {
-            const id = document.getElementById('ex-form-id').value;
-            if (!id) return;
-            openConfirm('Delete Exercise', 'Delete this exercise from your library? Existing history entries will remain.', () => {
-                state.exercises = state.exercises.filter(e => e.id !== id);
-                saveState();
-                closeModal('modal-exercise-form');
-                renderExercisesTab();
-                showToast('Exercise deleted');
-            });
+        function openManageTemplatesModal() {
+            renderManageTemplatesList();
+            document.getElementById('modal-manage-templates').classList.remove('hidden');
         }
 
-        // ============================================================
-        // History Tab & JSON Export/Import
-        // ============================================================
-        function renderHistoryTab() {
-            const completed = Object.values(state.workouts)
-                .filter(w => w.status === 'completed' && w.entries && w.entries.length > 0)
-                .sort((a, b) => b.date.localeCompare(a.date));
-
-            let totalSets = 0;
-            let totalVolume = 0;
-            completed.forEach(w => {
-                w.entries.forEach(ent => {
-                    ent.sets.forEach(s => {
-                        totalSets++;
-                        totalVolume += (Number(s.weight) || 0) * (Number(s.reps) || 0);
-                    });
-                });
-            });
-
-            document.getElementById('history-stats').innerHTML = `
-                <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-3 text-center">
-                    <div class="text-xl font-extrabold text-white">${completed.length}</div>
-                    <div class="text-[10px] font-semibold uppercase text-zinc-500 mt-0.5">Workouts</div>
-                </div>
-                <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-3 text-center">
-                    <div class="text-xl font-extrabold text-emerald-400">${totalSets}</div>
-                    <div class="text-[10px] font-semibold uppercase text-zinc-500 mt-0.5">Total Sets</div>
-                </div>
-                <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-3 text-center">
-                    <div class="text-xl font-extrabold text-white">${(totalVolume / 1000).toFixed(1)}k</div>
-                    <div class="text-[10px] font-semibold uppercase text-zinc-500 mt-0.5">Volume (lb)</div>
-                </div>
-            `;
-
-            const listEl = document.getElementById('history-list');
-            if (completed.length === 0) {
-                listEl.innerHTML = `<div class="text-center py-8 text-sm text-zinc-500">No completed workouts yet. Mark a session as <strong>Completed</strong> to see it here.</div>`;
+        function renderManageTemplatesList() {
+            const container = document.getElementById('manage-templates-list');
+            const templates = state.templates || [];
+            if (templates.length === 0) {
+                container.innerHTML = `<div class="text-center py-8 text-sm text-zinc-500">No templates yet. Build a workout and tap <strong>Save Day</strong> to create one.</div>`;
                 return;
             }
 
-            listEl.innerHTML = completed.map(w => {
-                let vol = 0;
-                const exLines = w.entries.map(ent => {
-                    const ex = getExerciseById(ent.exerciseId);
-                    const name = ex ? ex.name : 'Deleted Exercise';
-                    ent.sets.forEach(s => { vol += (Number(s.weight) || 0) * (Number(s.reps) || 0); });
-                    const bestWeight = ent.sets.length ? Math.max(...ent.sets.map(s => Number(s.weight) || 0)) : 0;
-                    return `<div class="flex items-center justify-between text-xs py-1 border-t border-zinc-800/60 first:border-t-0">
-                        <span class="text-zinc-300 truncate pr-2">${escapeHTML(name)}</span>
-                        <span class="text-zinc-400 font-semibold shrink-0">${ent.sets.length} sets · ${bestWeight} lb</span>
-                    </div>`;
+            container.innerHTML = templates.map(t => {
+                const exNames = t.exerciseIds
+                    .map(id => getExerciseById(id)?.name)
+                    .filter(Boolean);
+                const exListHtml = t.exerciseIds.map((exId, idx) => {
+                    const ex = getExerciseById(exId);
+                    if (!ex) return '';
+                    return `
+                        <div class="flex items-center justify-between gap-2 py-1.5 px-2.5 rounded-lg bg-zinc-950 border border-zinc-800/80 text-xs">
+                            <span class="text-zinc-200 truncate">${escapeHTML(ex.name)}</span>
+                            <div class="flex items-center gap-1 shrink-0">
+                                <button onclick="moveTemplateExercise('${t.id}', ${idx}, -1)" class="p-1 text-zinc-400 hover:text-white ${idx === 0 ? 'opacity-30 pointer-events-none' : ''}" title="Move up">↑</button>
+                                <button onclick="moveTemplateExercise('${t.id}', ${idx}, 1)" class="p-1 text-zinc-400 hover:text-white ${idx === t.exerciseIds.length - 1 ? 'opacity-30 pointer-events-none' : ''}" title="Move down">↓</button>
+                                <button onclick="removeTemplateExercise('${t.id}', ${idx})" class="p-1 text-zinc-500 hover:text-red-400" title="Remove">✕</button>
+                            </div>
+                        </div>
+                    `;
                 }).join('');
 
                 return `
-                    <button onclick="openDateFromHistory('${w.date}')" class="w-full text-left bg-zinc-900 hover:bg-zinc-850 border border-zinc-800 rounded-2xl p-4 transition btn-press">
-                        <div class="flex items-center justify-between mb-2">
-                            <div>
-                                <div class="text-sm font-bold text-white">${escapeHTML(w.label || 'Workout')}</div>
-                                <div class="text-xs text-zinc-400">${formatFullDate(w.date)}</div>
-                            </div>
-                            <span class="text-xs font-bold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-1 rounded-full">${vol.toLocaleString()} lb</span>
+                    <div class="bg-zinc-950/60 border border-zinc-800 rounded-2xl p-3.5 space-y-2.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <input type="text" value="${escapeHTML(t.name)}"
+                                onchange="renameTemplate('${t.id}', this.value)"
+                                class="flex-1 bg-transparent font-bold text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/40 rounded-lg px-1 -ml-1 py-0.5">
+                            <button onclick="deleteTemplate('${t.id}')" class="px-2.5 py-1 rounded-lg bg-red-500/15 hover:bg-red-500/25 text-red-400 border border-red-500/30 text-[11px] font-bold transition btn-press">
+                                Delete
+                            </button>
                         </div>
-                        <div class="mt-2">${exLines}</div>
-                    </button>
+                        <div class="space-y-1.5">${exListHtml || `<div class="text-xs text-zinc-500">${exNames.length} lifts</div>`}</div>
+                    </div>
                 `;
             }).join('');
         }
 
-        function openDateFromHistory(iso) {
-            selectedDate = iso;
-            switchTab('workout');
+        function renameTemplate(templateId, newName) {
+            const tpl = (state.templates || []).find(t => t.id === templateId);
+            const trimmed = newName.trim();
+            if (!tpl || !trimmed) return;
+            tpl.name = trimmed;
+            saveState();
+            renderTemplateLoader();
+            showToast('Template renamed');
         }
 
-        function exportDataJSON() {
-            const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `big-mac-workout-tracker-backup-${getLocalISODate(new Date())}.json`;
-            a.click();
-            URL.revokeObjectURL(url);
-            showToast('Backup downloaded');
+        function moveTemplateExercise(templateId, idx, dir) {
+            const tpl = (state.templates || []).find(t => t.id === templateId);
+            if (!tpl) return;
+            const target = idx + dir;
+            if (target < 0 || target >= tpl.exerciseIds.length) return;
+            const [item] = tpl.exerciseIds.splice(idx, 1);
+            tpl.exerciseIds.splice(target, 0, item);
+            saveState();
+            renderManageTemplatesList();
+        }
+
+        function removeTemplateExercise(templateId, idx) {
+            const tpl = (state.templates || []).find(t => t.id === templateId);
+            if (!tpl) return;
+            tpl.exerciseIds.splice(idx, 1);
+            saveState();
+            renderManageTemplatesList();
+            renderTemplateLoader();
+        }
+
+        function deleteTemplate(templateId) {
+            const tpl = (state.templates || []).find(t => t.id === templateId);
+            if (!tpl) return;
+            openConfirm('Delete Template', `Delete the "${tpl.name}" template?`, () => {
+                state.templates = state.templates.filter(t => t.id !== templateId);
+                saveState();
+                renderManageTemplatesList();
+                renderTemplateLoader();
+                showToast('Template deleted');
+            });
         }
 
         function importDataJSON(event) {
@@ -1699,6 +1564,10 @@
                     const parsed = JSON.parse(e.target.result);
                     if (parsed && Array.isArray(parsed.exercises) && typeof parsed.workouts === 'object') {
                         state = parsed;
+                        if (!Array.isArray(state.templates)) {
+                            state.templates = [];
+                        }
+                        ensureDefaultTemplates();
                         saveState();
                         renderHistoryTab();
                         showToast('Backup imported!');
@@ -1716,6 +1585,421 @@
         // ============================================================
         // Utility: Modals, Confirm, Toast, Escaping
         // ============================================================
+        function toggleSetDone(entryId, setId) {
+            const w = state.workouts[selectedDate];
+            if (!w) return;
+            const entry = w.entries.find(e => e.id === entryId);
+            if (!entry) return;
+            const set = entry.sets.find(s => s.id === setId);
+            if (!set) return;
+            set.done = !set.done;
+            saveState();
+            renderWorkoutTab();
+        }
+
+        function toggleSetTimer(entryId, setId) {
+            const w = state.workouts[selectedDate];
+            if (!w) return;
+            const entry = w.entries.find(e => e.id === entryId);
+            if (!entry) return;
+            const set = entry.sets.find(s => s.id === setId);
+            if (!set) return;
+
+            if (!activeSetTimers[setId]) {
+                activeSetTimers[setId] = {
+                    remaining: Number(set.duration) || 60,
+                    running: false,
+                    interval: null
+                };
+            }
+            const t = activeSetTimers[setId];
+            if (t.running) {
+                clearInterval(t.interval);
+                t.interval = null;
+                t.running = false;
+                renderWorkoutTab();
+            } else {
+                if (t.remaining <= 0) t.remaining = Number(set.duration) || 60;
+                t.running = true;
+                t.interval = setInterval(() => {
+                    t.remaining -= 1;
+                    const disp = document.getElementById(`set-timer-disp-${setId}`);
+                    if (disp) disp.textContent = formatSeconds(t.remaining);
+                    if (t.remaining <= 0) {
+                        clearInterval(t.interval);
+                        t.interval = null;
+                        t.running = false;
+                        t.remaining = 0;
+                        playTimerBeep();
+                        showToast('Set timer done!');
+                        renderWorkoutTab();
+                    }
+                }, 1000);
+                renderWorkoutTab();
+            }
+        }
+
+        function resetSetTimer(entryId, setId) {
+            const w = state.workouts[selectedDate];
+            if (!w) return;
+            const entry = w.entries.find(e => e.id === entryId);
+            if (!entry) return;
+            const set = entry.sets.find(s => s.id === setId);
+            if (!set) return;
+
+            if (activeSetTimers[setId]) {
+                clearInterval(activeSetTimers[setId].interval);
+                delete activeSetTimers[setId];
+            }
+            renderWorkoutTab();
+        }
+
+        // Quick Rest / Workout Timer Modal
+        function openRestTimerModal() {
+            updateRestTimerUI();
+            document.getElementById('modal-rest-timer').classList.remove('hidden');
+        }
+
+        function setRestPreset(sec) {
+            if (restTimer.interval) {
+                clearInterval(restTimer.interval);
+                restTimer.interval = null;
+            }
+            restTimer.running = false;
+            restTimer.duration = sec;
+            restTimer.remaining = sec;
+            updateRestTimerUI();
+        }
+
+        function adjustRestSeconds(delta) {
+            restTimer.remaining = Math.max(0, restTimer.remaining + delta);
+            if (!restTimer.running) {
+                restTimer.duration = restTimer.remaining;
+            }
+            updateRestTimerUI();
+        }
+
+        function toggleRestTimer() {
+            if (restTimer.running) {
+                clearInterval(restTimer.interval);
+                restTimer.interval = null;
+                restTimer.running = false;
+                updateRestTimerUI();
+            } else {
+                if (restTimer.remaining <= 0) {
+                    restTimer.remaining = restTimer.duration || 90;
+                }
+                restTimer.running = true;
+                restTimer.interval = setInterval(() => {
+                    restTimer.remaining -= 1;
+                    updateRestTimerUI();
+                    if (restTimer.remaining <= 0) {
+                        clearInterval(restTimer.interval);
+                        restTimer.interval = null;
+                        restTimer.running = false;
+                        playTimerBeep();
+                        showToast('Rest timer complete!');
+                        updateRestTimerUI();
+                    }
+                }, 1000);
+                updateRestTimerUI();
+            }
+        }
+
+        function resetRestTimer() {
+            if (restTimer.interval) {
+                clearInterval(restTimer.interval);
+                restTimer.interval = null;
+            }
+            restTimer.running = false;
+            restTimer.remaining = restTimer.duration;
+            updateRestTimerUI();
+        }
+
+        function updateRestTimerUI() {
+            const disp = document.getElementById('rest-timer-display');
+            const status = document.getElementById('rest-timer-status');
+            const btn = document.getElementById('rest-timer-toggle-btn');
+            const headerLabel = document.getElementById('header-timer-label');
+            const formatted = formatSeconds(restTimer.remaining);
+            if (disp) disp.textContent = formatted;
+            if (status) status.textContent = restTimer.running ? 'Running' : (restTimer.remaining === 0 ? 'Done!' : 'Ready');
+            if (btn) btn.textContent = restTimer.running ? 'Pause' : 'Start';
+            if (headerLabel) headerLabel.textContent = restTimer.running ? formatted : 'Timer';
+        }
+
+        // Exercise Picker Modal
+        function openAddExercisePicker() {
+            document.getElementById('picker-search').value = '';
+            renderPickerList();
+            document.getElementById('modal-picker').classList.remove('hidden');
+            setTimeout(() => document.getElementById('picker-search').focus(), 100);
+        }
+
+        function renderPickerList() {
+            const query = (document.getElementById('picker-search').value || '').trim().toLowerCase();
+            const listEl = document.getElementById('picker-list');
+            const matches = state.exercises.filter(ex =>
+                !query || ex.name.toLowerCase().includes(query) || ex.category.toLowerCase().includes(query)
+            );
+
+            if (matches.length === 0) {
+                listEl.innerHTML = `<div class="text-center py-6 text-sm text-zinc-500">No matching exercises. Tap <strong class="text-emerald-400">+ Create New</strong> above.</div>`;
+                return;
+            }
+
+            listEl.innerHTML = matches.map(ex => {
+                const last = getLastCompletedEntry(ex.id, selectedDate);
+                const lastText = last ? formatLastSummary(last, ex) : 'No history yet';
+                return `
+                    <button onclick="addExerciseToWorkout('${ex.id}')" class="w-full text-left p-3.5 rounded-2xl bg-zinc-950/70 hover:bg-zinc-800 border border-zinc-800/90 flex items-center justify-between gap-3 transition btn-press">
+                        <div class="min-w-0 flex-1">
+                            <div class="flex items-center gap-2">
+                                <span class="font-bold text-sm text-white truncate">${escapeHTML(ex.name)}</span>
+                                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-zinc-800 text-zinc-400 border border-zinc-700/60 shrink-0">${escapeHTML(ex.category)}</span>
+                            </div>
+                            <div class="text-xs text-zinc-500 truncate mt-0.5">${escapeHTML(lastText)}</div>
+                        </div>
+                        <span class="w-8 h-8 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center shrink-0">
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                        </span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        // Create / Edit Exercise Modal
+        function openExerciseFormModal(exerciseId = null, addAfter = false) {
+            autoAddAfterCreate = addAfter;
+            const title = document.getElementById('exercise-form-title');
+            const deleteBtn = document.getElementById('ex-form-delete-btn');
+            if (exerciseId) {
+                const ex = getExerciseById(exerciseId);
+                if (!ex) return;
+                title.textContent = 'Edit Exercise';
+                document.getElementById('ex-form-id').value = ex.id;
+                document.getElementById('ex-form-name').value = ex.name;
+                document.getElementById('ex-form-category').value = ex.category || 'Custom';
+                selectTrackingType(ex.trackingType || 'reps');
+                selectWeightStep(ex.weightStep || 5);
+                selectTimeStep(ex.timeStep || 5);
+                deleteBtn.classList.remove('hidden');
+            } else {
+                title.textContent = 'New Exercise';
+                document.getElementById('ex-form-id').value = '';
+                document.getElementById('ex-form-name').value = '';
+                document.getElementById('ex-form-category').value = 'Push';
+                selectTrackingType('reps');
+                selectWeightStep(5);
+                selectTimeStep(5);
+                deleteBtn.classList.add('hidden');
+            }
+            document.getElementById('modal-exercise-form').classList.remove('hidden');
+            setTimeout(() => document.getElementById('ex-form-name').focus(), 100);
+        }
+
+        function selectTrackingType(type) {
+            document.getElementById('ex-form-type').value = type;
+            document.querySelectorAll('.type-btn').forEach(btn => {
+                const active = btn.dataset.type === type;
+                btn.className = `type-btn py-2.5 rounded-xl border text-xs font-bold transition btn-press ${
+                    active
+                        ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/50'
+                        : 'bg-zinc-950 text-zinc-400 border-zinc-800 hover:bg-zinc-800'
+                }`;
+            });
+            document.getElementById('ex-form-weight-step-group').classList.toggle('hidden', type === 'time');
+            document.getElementById('ex-form-time-step-group').classList.toggle('hidden', type !== 'time');
+        }
+
+        function selectWeightStep(step) {
+            document.getElementById('ex-form-step').value = step;
+            document.querySelectorAll('.step-btn').forEach(btn => {
+                const active = Number(btn.dataset.step) === Number(step);
+                btn.className = `step-btn py-2.5 rounded-xl border text-sm font-bold transition btn-press ${
+                    active
+                        ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/50'
+                        : 'bg-zinc-950 text-zinc-400 border-zinc-800 hover:bg-zinc-800'
+                }`;
+            });
+        }
+
+        function selectTimeStep(step) {
+            document.getElementById('ex-form-tstep').value = step;
+            document.querySelectorAll('.tstep-btn').forEach(btn => {
+                const active = Number(btn.dataset.tstep) === Number(step);
+                btn.className = `tstep-btn py-2.5 rounded-xl border text-sm font-bold transition btn-press ${
+                    active
+                        ? 'bg-amber-500/20 text-amber-400 border-amber-500/50'
+                        : 'bg-zinc-950 text-zinc-400 border-zinc-800 hover:bg-zinc-800'
+                }`;
+            });
+        }
+
+        function saveExerciseForm(e) {
+            e.preventDefault();
+            const id = document.getElementById('ex-form-id').value;
+            const name = document.getElementById('ex-form-name').value.trim();
+            const category = document.getElementById('ex-form-category').value;
+            const trackingType = document.getElementById('ex-form-type').value;
+            const weightStep = Number(document.getElementById('ex-form-step').value) || 5;
+            const timeStep = Number(document.getElementById('ex-form-tstep').value) || 5;
+            if (!name) return;
+
+            if (id) {
+                const ex = getExerciseById(id);
+                if (ex) {
+                    ex.name = name;
+                    ex.category = category;
+                    ex.trackingType = trackingType;
+                    ex.weightStep = weightStep;
+                    ex.timeStep = timeStep;
+                }
+                showToast('Exercise updated');
+            } else {
+                const created = { id: generateId('ex'), name, category, trackingType, weightStep, timeStep };
+                state.exercises.push(created);
+                showToast(`Created "${name}"`);
+                if (autoAddAfterCreate) {
+                    closeModal('modal-exercise-form');
+                    saveState();
+                    addExerciseToWorkout(created.id);
+                    return;
+                }
+            }
+
+            saveState();
+            closeModal('modal-exercise-form');
+            if (activeTab === 'exercises') renderExercisesTab();
+            if (activeTab === 'workout') renderWorkoutTab();
+        }
+
+        function deleteCurrentExercise() {
+            const id = document.getElementById('ex-form-id').value;
+            if (!id) return;
+            const ex = getExerciseById(id);
+            openConfirm('Delete Exercise', `Delete "${ex ? ex.name : 'this exercise'}" from your library?`, () => {
+                state.exercises = state.exercises.filter(item => item.id !== id);
+                saveState();
+                closeModal('modal-exercise-form');
+                if (activeTab === 'exercises') renderExercisesTab();
+                if (activeTab === 'workout') renderWorkoutTab();
+                showToast('Exercise deleted');
+            });
+        }
+
+        // Exercises Library Tab
+        function setCategoryFilter(cat) {
+            activeCategoryFilter = cat;
+            renderExercisesTab();
+        }
+
+        function renderExercisesTab() {
+            const filterEl = document.getElementById('exercise-category-filters');
+            filterEl.innerHTML = CATEGORIES.map(cat => {
+                const active = cat === activeCategoryFilter;
+                return `<button onclick="setCategoryFilter('${cat}')" class="px-3 py-1.5 rounded-full text-xs font-semibold border whitespace-nowrap transition btn-press ${
+                    active
+                        ? 'bg-emerald-500 text-zinc-950 border-emerald-400'
+                        : 'bg-zinc-900 text-zinc-400 border-zinc-800 hover:bg-zinc-800'
+                }">${cat}</button>`;
+            }).join('');
+
+            const query = (document.getElementById('exercise-search').value || '').trim().toLowerCase();
+            const list = state.exercises.filter(ex => {
+                const matchesCat = activeCategoryFilter === 'All' || ex.category === activeCategoryFilter;
+                const matchesQuery = !query || ex.name.toLowerCase().includes(query);
+                return matchesCat && matchesQuery;
+            });
+
+            const container = document.getElementById('exercises-library-list');
+            if (list.length === 0) {
+                container.innerHTML = `<div class="bg-zinc-900/50 border border-dashed border-zinc-800 rounded-2xl p-8 text-center text-sm text-zinc-500">No exercises found.</div>`;
+                return;
+            }
+
+            container.innerHTML = list.map(ex => {
+                const isTime = ex.trackingType === 'time';
+                const stepBadge = isTime ? `±${ex.timeStep || 5}s` : `±${ex.weightStep || 5} lb`;
+                return `
+                    <div onclick="openExerciseFormModal('${ex.id}')" class="bg-zinc-900 hover:bg-zinc-850 border border-zinc-800 rounded-2xl p-3.5 flex items-center justify-between gap-3 cursor-pointer transition btn-press">
+                        <div class="min-w-0 flex-1">
+                            <div class="font-bold text-sm text-white truncate">${escapeHTML(ex.name)}</div>
+                            <div class="flex items-center gap-1.5 mt-1">
+                                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-zinc-800 text-zinc-300 border border-zinc-700/60">${escapeHTML(ex.category)}</span>
+                                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full border ${isTime ? 'bg-amber-500/15 text-amber-400 border-amber-500/30' : 'bg-zinc-800 text-zinc-400 border-zinc-700/60'}">${stepBadge}</span>
+                            </div>
+                        </div>
+                        <svg class="w-4 h-4 text-zinc-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // History Tab & JSON Export
+        function renderHistoryTab() {
+            const dates = Object.keys(state.workouts).sort((a, b) => b.localeCompare(a));
+            const completedDates = dates.filter(d => state.workouts[d]?.status === 'completed');
+            const totalSets = completedDates.reduce((sum, d) => {
+                const entries = state.workouts[d]?.entries || [];
+                return sum + entries.reduce((s, ent) => s + (ent.sets?.length || 0), 0);
+            }, 0);
+
+            document.getElementById('history-stats').innerHTML = `
+                <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-3 text-center">
+                    <div class="text-2xl font-extrabold text-emerald-400">${completedDates.length}</div>
+                    <div class="text-[10px] font-semibold uppercase tracking-wider text-zinc-500 mt-0.5">Workouts</div>
+                </div>
+                <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-3 text-center">
+                    <div class="text-2xl font-extrabold text-white">${totalSets}</div>
+                    <div class="text-[10px] font-semibold uppercase tracking-wider text-zinc-500 mt-0.5">Total Sets</div>
+                </div>
+                <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-3 text-center">
+                    <div class="text-2xl font-extrabold text-sky-400">${state.exercises.length}</div>
+                    <div class="text-[10px] font-semibold uppercase tracking-wider text-zinc-500 mt-0.5">Exercises</div>
+                </div>
+            `;
+
+            const listEl = document.getElementById('history-list');
+            const nonEmpty = dates.filter(d => (state.workouts[d]?.entries?.length || 0) > 0);
+            if (nonEmpty.length === 0) {
+                listEl.innerHTML = `<div class="bg-zinc-900/50 border border-dashed border-zinc-800 rounded-2xl p-8 text-center text-sm text-zinc-500">No logged workouts yet.</div>`;
+                return;
+            }
+
+            listEl.innerHTML = nonEmpty.map(d => {
+                const w = state.workouts[d];
+                const isDone = w.status === 'completed';
+                const exSummaries = (w.entries || []).map(ent => {
+                    const ex = getExerciseById(ent.exerciseId);
+                    return `${ex ? ex.name : 'Exercise'} (${ent.sets?.length || 0} sets)`;
+                }).join(', ');
+                return `
+                    <div onclick="selectedDate='${d}'; switchTab('workout');" class="bg-zinc-900 hover:bg-zinc-850 border border-zinc-800 rounded-2xl p-4 cursor-pointer transition btn-press">
+                        <div class="flex items-center justify-between gap-2 mb-1">
+                            <span class="font-bold text-sm text-white">${formatFullDate(d)}${w.label ? ` · ${escapeHTML(w.label)}` : ''}</span>
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border ${isDone ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30' : 'bg-zinc-800 text-sky-400 border-zinc-700'}">${isDone ? 'Done' : 'Planned'}</span>
+                        </div>
+                        <p class="text-xs text-zinc-400 truncate">${escapeHTML(exSummaries)}</p>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function exportDataJSON() {
+            const today = getLocalISODate(new Date());
+            const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `big-mac-workout-tracker-backup-${today}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('Backup exported!');
+        }
+
         function closeModal(id) {
             document.getElementById(id).classList.add('hidden');
         }
@@ -1758,6 +2042,7 @@
         }
 
         // Initialize App
+        selectedDate = getLocalISODate(new Date());
         loadState();
         switchTab('workout');
     </script>
